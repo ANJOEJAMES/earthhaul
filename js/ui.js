@@ -84,37 +84,51 @@ export function setSyncStatus(syncState, text) {
 
     label.textContent = text;
     if (syncState === 'synced') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400';
     } else if (syncState === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 animate-pulse';
     } else if (syncState === 'error') {
-        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-rose-400';
     } else {
-        dot.className = 'w-2 h-2 rounded-full bg-stone-400';
+        dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-stone-400';
     }
 }
 
 export function updateAccountHeaderUI() {
-    const badge = document.getElementById('userAccountBadge');
-    const btn = document.getElementById('headerSignOutBtn');
+    const badges = [
+        document.getElementById('userAccountBadge'),
+        document.getElementById('userAccountBadgeDesktop')
+    ].filter(Boolean);
+    const btns = [
+        document.getElementById('headerSignOutBtn'),
+        document.getElementById('headerSignOutBtnDesktop')
+    ].filter(Boolean);
+
+    let text = 'Local Offline Mode';
+    let title = 'Saved only in this browser';
+    let btnLabel = 'Sign In / Cloud';
 
     if (state.currentUser && !state.isLocalOfflineMode) {
-        const label = state.currentUser.displayName || state.currentUser.email || `User (${state.currentUser.uid.slice(0, 8)}...)`;
-        badge.textContent = label;
-        badge.title = state.currentUser.email || state.currentUser.uid;
-        btn.textContent = 'Sign Out';
+        text = state.currentUser.displayName || state.currentUser.email || `User (${state.currentUser.uid.slice(0, 8)}...)`;
+        title = state.currentUser.email || state.currentUser.uid;
+        btnLabel = 'Sign Out';
         setSyncStatus('synced', 'Cloud Synced');
     } else if (state.envSessionUser && !state.isLocalOfflineMode) {
-        badge.textContent = state.envSessionUser.email;
-        badge.title = `Signed in (${state.envSessionUser.email})`;
-        btn.textContent = 'Sign Out';
+        text = state.envSessionUser.email;
+        title = `Signed in (${state.envSessionUser.email})`;
+        btnLabel = 'Sign Out';
         setSyncStatus('synced', 'Signed In');
     } else {
-        badge.textContent = 'Local Offline Mode';
-        badge.title = 'Saved only in this browser';
-        btn.textContent = 'Sign In / Cloud';
         setSyncStatus('offline', 'Offline');
     }
+
+    badges.forEach(badge => {
+        badge.textContent = text;
+        badge.title = title;
+    });
+    btns.forEach(btn => {
+        btn.textContent = btnLabel;
+    });
 }
 
 export function copyTextToClipboard(text, successMsg) {
