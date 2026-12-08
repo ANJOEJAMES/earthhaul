@@ -3,11 +3,9 @@ import { getTodayIsoDate, formatCurrency, escapeHtml, formatTime, formatFriendly
 import { state, recalculateDayTotals, getVehicleNumberBreakdown } from './state.js';
 
 let historyModalRefreshFn = () => {};
-let jsonModalRefreshFn = () => {};
 
-export function setModalRefreshHandlers({ onHistoryRefresh, onJsonRefresh }) {
+export function setModalRefreshHandlers({ onHistoryRefresh }) {
     if (typeof onHistoryRefresh === 'function') historyModalRefreshFn = onHistoryRefresh;
-    if (typeof onJsonRefresh === 'function') jsonModalRefreshFn = onJsonRefresh;
 }
 
 export function renderAll() {
@@ -20,9 +18,6 @@ export function renderAll() {
 
     if (!document.getElementById('historyModal').classList.contains('hidden')) {
         historyModalRefreshFn();
-    }
-    if (!document.getElementById('jsonModal').classList.contains('hidden')) {
-        jsonModalRefreshFn();
     }
 }
 

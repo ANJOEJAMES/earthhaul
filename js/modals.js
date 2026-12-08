@@ -1,21 +1,11 @@
-import { setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-import { getTodayIsoDate, formatCurrency, escapeHtml, formatFriendlyDate } from './utils.js';
+import { formatCurrency, escapeHtml, formatFriendlyDate } from './utils.js';
 import {
     state,
     recalculateDayTotals,
-    buildMasterAllDaysJson,
-    getVehicleNumberBreakdown,
-    normalizeImportedDay
+    getVehicleNumberBreakdown
 } from './state.js';
-import { copyTextToClipboard, openConfirmModal, showToast, triggerRenderAll } from './ui.js';
-import {
-    getDayDocRef,
-    saveLocalArchiveToBrowser,
-    persistCurrentDay,
-    persistGlobalSettings,
-    deleteDayRecord
-} from './storage.js';
+import { copyTextToClipboard, openConfirmModal, showToast } from './ui.js';
+import { deleteDayRecord } from './storage.js';
 import { selectDate } from './counter.js';
 
 // ==================== MULTI-DAY HISTORY MODAL ====================
@@ -49,7 +39,7 @@ export function renderHistoryList() {
         container.innerHTML = `
             <div class="text-center py-10 bg-[#F6F5F0] rounded-2xl border border-dashed border-[#E2E0D8]">
                 <p class="text-sm font-semibold text-stone-700">No saved days yet.</p>
-                <p class="text-xs text-stone-500 mt-1">Start logging loads on today's dashboard and each day's JSON record will appear here automatically.</p>
+                <p class="text-xs text-stone-500 mt-1">Start logging loads on today's dashboard and each day's record will appear here automatically.</p>
             </div>
         `;
         return;
@@ -111,7 +101,7 @@ export function openDayFromHistory(dateKey) {
 export function confirmDeleteSavedDay(dateKey) {
     openConfirmModal(
         `Delete ${dateKey}?`,
-        `Permanently remove all saved loads and JSON data for ${formatFriendlyDate(dateKey)}?`,
+        `Permanently remove all saved loads and records for ${formatFriendlyDate(dateKey)}?`,
         () => {
             deleteDayRecord(dateKey);
             showToast(`Deleted record for ${dateKey}`, 'info');
@@ -197,143 +187,4 @@ export function copyEodTextSummary() {
     lines.push(`*FINAL AMOUNT: ${formatCurrency(state.appState.totals.totalAmount)}*`);
 
     copyTextToClipboard(lines.join('\n'), 'WhatsApp summary copied!');
-}
-
-// ==================== JSON FILE EXPORT / IMPORT ====================
-
-export function openJsonModal() {
-    state.jsonPreviewScope = 'day';
-    setJsonPreviewScope('day');
-    document.getElementById('jsonModal').classList.remove('hidden');
-}
-
-export function closeJsonModal() {
-    document.getElementById('jsonModal').classList.add('hidden');
-}
-
-export function setJsonPreviewScope(scope) {
-    state.jsonPreviewScope = scope;
-    const dayBtn = document.getElementById('jsonScopeDayBtn');
-    const allBtn = document.getElementById('jsonScopeAllBtn');
-
-    if (scope === 'day') {
-        dayBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#1C1917] shadow-2xs transition cursor-pointer';
-        allBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-stone-500 hover:text-[#1C1917] transition cursor-pointer';
-        document.getElementById('jsonPreviewLabel').textContent = `Daily JSON (${state.activeDate})`;
-    } else {
-        allBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#1C1917] shadow-2xs transition cursor-pointer';
-        dayBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-stone-500 hover:text-[#1C1917] transition cursor-pointer';
-        document.getElementById('jsonPreviewLabel').textContent = `Master Multi-Day JSON (${Object.keys(state.daysStore).length} Days)`;
-    }
-
-    refreshJsonPreview();
-}
-
-export function refreshJsonPreview() {
-    recalculateDayTotals(state.appState);
-    const payload = state.jsonPreviewScope === 'all' ? buildMasterAllDaysJson() : state.appState;
-    const jsonString = JSON.stringify(payload, null, 2);
-    document.getElementById('jsonPreviewBox').textContent = jsonString;
-    const kb = (new Blob([jsonString]).size / 1024).toFixed(2);
-    document.getElementById('jsonSizeBadge').textContent = `${kb} KB`;
-}
-
-function triggerJsonDownload(obj, filename) {
-    try {
-        const jsonStr = JSON.stringify(obj, null, 2);
-        const blob = new Blob([jsonStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-
-        showToast(`Downloaded ${filename}`, 'success');
-    } catch (err) {
-        console.error('JSON download failed:', err);
-        showToast('Failed to download JSON file.', 'error');
-    }
-}
-
-export function downloadJsonFile() {
-    recalculateDayTotals(state.appState);
-    const safeSite = (state.appState.siteName || 'soil-loads')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '') || 'soil-loads';
-    triggerJsonDownload(state.appState, `${safeSite}_${state.activeDate}.json`);
-}
-
-export function downloadAllDaysJsonFile() {
-    const master = buildMasterAllDaysJson();
-    triggerJsonDownload(master, `earthhaul_all_days_${getTodayIsoDate()}.json`);
-}
-
-export function downloadCurrentScopeJson() {
-    if (state.jsonPreviewScope === 'all') {
-        downloadAllDaysJsonFile();
-    } else {
-        downloadJsonFile();
-    }
-}
-
-export function handleJsonImport(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async function (e) {
-        try {
-            const parsed = JSON.parse(e.target.result);
-
-            if (parsed && parsed.days && typeof parsed.days === 'object') {
-                const dates = Object.keys(parsed.days);
-                if (dates.length === 0) throw new Error('Archive has no days.');
-
-                for (const dKey of dates) {
-                    const normalized = normalizeImportedDay(parsed.days[dKey], dKey);
-                    state.daysStore[normalized.date] = normalized;
-                    if (!state.isLocalOfflineMode && state.currentUser && state.db) {
-                        await setDoc(getDayDocRef(state.currentUser.uid, normalized.date), normalized);
-                    }
-                }
-
-                if (state.isLocalOfflineMode || !state.currentUser || !state.db) {
-                    saveLocalArchiveToBrowser();
-                }
-
-                const latestDate = dates.sort((a, b) => b.localeCompare(a))[0];
-                selectDate(latestDate);
-                refreshJsonPreview();
-                showToast(`Imported ${dates.length} day(s) successfully!`, 'success');
-            } else if (parsed && Array.isArray(parsed.categories)) {
-                const normalized = normalizeImportedDay(parsed, parsed.date || state.activeDate);
-                state.activeDate = normalized.date;
-                state.appState = normalized;
-                await persistCurrentDay();
-                await persistGlobalSettings();
-                triggerRenderAll();
-                refreshJsonPreview();
-                showToast(`Imported ${normalized.date} successfully!`, 'success');
-            } else {
-                throw new Error('Unrecognized JSON format.');
-            }
-        } catch (err) {
-            console.error('JSON Import error:', err);
-            showToast('Invalid JSON file. Please upload a valid EarthHaul JSON file.', 'error');
-        } finally {
-            event.target.value = '';
-        }
-    };
-    reader.readAsText(file);
-}
-
-export function copyRawJson() {
-    recalculateDayTotals(state.appState);
-    const payload = state.jsonPreviewScope === 'all' ? buildMasterAllDaysJson() : state.appState;
-    copyTextToClipboard(JSON.stringify(payload, null, 2), 'JSON copied to clipboard!');
 }

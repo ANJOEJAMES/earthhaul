@@ -38,7 +38,7 @@
                 <div id="authConfigNotice" class="hidden rounded-2xl p-3.5 text-xs flex items-start justify-between gap-3 border bg-amber-50 border-amber-200 text-amber-950">
                     <div class="space-y-0.5">
                         <p id="authConfigTitle" class="font-bold">Firebase Project Ready</p>
-                        <p id="authConfigDesc" class="text-amber-800">Sign in to sync your daily JSON records across every device.</p>
+                        <p id="authConfigDesc" class="text-amber-800">Sign in to sync your daily records across every device.</p>
                     </div>
                     <button
                         type="button"
@@ -215,14 +215,6 @@
                         </button>
 
                         <button
-                            onclick="openJsonModal()"
-                            class="inline-flex items-center justify-center gap-1.5 bg-stone-800 hover:bg-stone-700 active:scale-[0.98] text-stone-100 border border-stone-700 font-medium text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"/><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/></svg>
-                            <span>JSON Data</span>
-                        </button>
-
-                        <button
                             onclick="confirmClearDay()"
                             title="Clear this day's counters"
                             class="inline-flex items-center justify-center gap-1.5 bg-rose-950/60 hover:bg-rose-900/80 active:scale-[0.98] text-rose-200 border border-rose-800/70 font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl transition cursor-pointer"
@@ -346,7 +338,7 @@
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div>
                             <h2 class="text-lg font-bold text-[#1C1917]">Vehicle Load Counters</h2>
-                            <p class="text-xs sm:text-sm text-stone-600">Tap <span class="font-semibold text-[#1C1917]">+ Add Load</span> as each vehicle leaves with soil. Every entry updates your daily JSON in real time.</p>
+                            <p class="text-xs sm:text-sm text-stone-600">Tap <span class="font-semibold text-[#1C1917]">+ Add Load</span> as each vehicle leaves with soil. Every entry saves to Firebase in real time.</p>
                         </div>
                         <button
                             onclick="openCategoryModal()"
@@ -433,7 +425,7 @@
 
         <!-- ==================== FOOTER ==================== -->
         <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-stone-500 print:hidden space-y-1.5">
-            <p>EarthHaul • Daily JSON records sync automatically across devices when signed in with Firebase.</p>
+            <p>EarthHaul • Daily records sync automatically across devices when signed in with Firebase.</p>
             <p id="footerCloudConfigWrap" class="hidden">
                 <button type="button" onclick="openFirebaseConfigModal()" class="text-amber-700 hover:text-amber-800 font-semibold underline underline-offset-2 cursor-pointer">
                     Optional: Connect Firebase Cloud Sync
@@ -586,7 +578,7 @@
             <div class="px-6 py-4 bg-[#1C1917] text-white flex items-center justify-between">
                 <div>
                     <h3 class="text-lg sm:text-xl font-extrabold">Saved Days & Multi-Day History</h3>
-                    <p class="text-xs sm:text-sm text-stone-300 mt-0.5">All daily JSON records sorted newest first. Click any date to open or edit it.</p>
+                    <p class="text-xs sm:text-sm text-stone-300 mt-0.5">All saved daily records sorted newest first. Click any date to open or edit it.</p>
                 </div>
                 <button onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800 transition cursor-pointer" aria-label="Close history modal">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -616,11 +608,7 @@
                 </div>
             </div>
 
-            <div class="px-6 py-4 bg-[#F6F5F0] border-t border-[#E2E0D8] flex items-center justify-between gap-2 flex-wrap">
-                <button onclick="downloadAllDaysJsonFile()" class="inline-flex items-center gap-1.5 bg-[#15803D] hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-2xs transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>Download All-Days Master .JSON</span>
-                </button>
+            <div class="px-6 py-4 bg-[#F6F5F0] border-t border-[#E2E0D8] flex items-center justify-end gap-2 flex-wrap">
                 <button onclick="closeHistoryModal()" class="text-sm font-semibold text-stone-600 hover:text-[#1C1917] px-3 py-2 rounded-xl cursor-pointer">Close</button>
             </div>
         </div>
@@ -709,10 +697,6 @@
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                         <span>Copy WhatsApp Summary</span>
                     </button>
-                    <button onclick="downloadJsonFile()" class="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 border border-[#E2E0D8] text-[#1C1917] text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span>Download Day JSON</span>
-                    </button>
                     <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-[#1C1917] hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                         <span>Print / PDF</span>
@@ -723,62 +707,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL 4: JSON DATA MANAGER ==================== -->
-    <div id="jsonModal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/60 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
-        <div class="bg-white rounded-2xl shadow-2xl border border-[#E2E0D8] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-            <div class="px-6 py-4 border-b border-[#E2E0D8] flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-bold text-[#1C1917]">Daily JSON Counter Inspector & Sync</h3>
-                    <p class="text-xs text-stone-500">Inspect, copy, download, or import your Selected Day JSON or All Saved Days JSON.</p>
-                </div>
-                <button onclick="closeJsonModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-[#1C1917] hover:bg-stone-100 transition cursor-pointer" aria-label="Close JSON modal">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-            </div>
-
-            <div class="p-6 space-y-4 overflow-y-auto">
-                <!-- Toggle between Selected Day JSON and All-Days Master JSON -->
-                <div class="grid grid-cols-2 bg-[#F6F5F0] p-1 rounded-xl border border-[#E2E0D8] gap-1">
-                    <button id="jsonScopeDayBtn" onclick="setJsonPreviewScope('day')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#1C1917] shadow-2xs transition cursor-pointer">
-                        Selected Day JSON
-                    </button>
-                    <button id="jsonScopeAllBtn" onclick="setJsonPreviewScope('all')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-stone-500 hover:text-[#1C1917] transition cursor-pointer">
-                        All Saved Days JSON
-                    </button>
-                </div>
-
-                <!-- Import & Export Buttons -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <button onclick="downloadCurrentScopeJson()" class="flex items-center justify-center gap-2 bg-[#15803D] hover:bg-emerald-700 text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-2xs transition cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span>Download .json</span>
-                    </button>
-
-                    <label class="flex items-center justify-center gap-2 bg-[#1C1917] hover:bg-stone-800 text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-2xs transition cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                        <span>Import .json</span>
-                        <input id="jsonFileInput" type="file" accept=".json,application/json" onchange="handleJsonImport(event)" class="hidden" />
-                    </label>
-
-                    <button onclick="copyRawJson()" class="flex items-center justify-center gap-2 bg-[#F6F5F0] hover:bg-stone-200 border border-[#E2E0D8] text-[#1C1917] text-sm font-semibold py-2.5 px-4 rounded-xl transition cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <span>Copy JSON</span>
-                    </button>
-                </div>
-
-                <!-- Live JSON Preview -->
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span id="jsonPreviewLabel" class="text-xs font-semibold uppercase tracking-wider text-stone-500">Live Daily Counter JSON</span>
-                        <span id="jsonSizeBadge" class="text-xs font-mono text-stone-400"></span>
-                    </div>
-                    <pre id="jsonPreviewBox" class="bg-[#1C1917] text-emerald-400 text-xs font-mono p-4 rounded-xl overflow-x-auto max-h-80 leading-relaxed"></pre>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL 5: CUSTOM CONFIRMATION DIALOG ==================== -->
+    <!-- ==================== MODAL 4: CUSTOM CONFIRMATION DIALOG ==================== -->
     <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/60 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
         <div class="bg-white rounded-2xl shadow-2xl border border-[#E2E0D8] w-full max-w-sm p-6 space-y-4">
             <div class="flex items-start gap-3">

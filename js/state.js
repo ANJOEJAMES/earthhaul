@@ -30,7 +30,6 @@ export const state = {
     authMode: 'signin', // 'signin' | 'signup'
     selectedModalColor: 'amber',
     activeSideTab: 'logs',
-    jsonPreviewScope: 'day',
     pendingConfirmCallback: null,
     siteSaveDebounce: null
 };
@@ -130,31 +129,6 @@ export function createDayState(dateStr) {
     });
 }
 
-export function buildMasterAllDaysJson() {
-    const sortedDates = Object.keys(state.daysStore).sort((a, b) => b.localeCompare(a));
-    let totalLoadsAllDays = 0;
-    let totalAmountAllDays = 0;
-    const daysMap = {};
-
-    sortedDates.forEach(dateKey => {
-        const record = recalculateDayTotals(state.daysStore[dateKey]);
-        daysMap[dateKey] = record;
-        totalLoadsAllDays += record.totals.totalLoads;
-        totalAmountAllDays += record.totals.totalAmount;
-    });
-
-    return {
-        app: 'EarthHaul Soil Load Counter — Multi-Day Archive',
-        exportedAt: new Date().toISOString(),
-        totalDays: sortedDates.length,
-        grandTotals: {
-            totalLoads: totalLoadsAllDays,
-            totalAmount: totalAmountAllDays
-        },
-        days: daysMap
-    };
-}
-
 export function getVehicleNumberBreakdown() {
     const byVeh = state.appState.totals.byVehicleNumber || {};
     return Object.entries(byVeh)
@@ -165,39 +139,6 @@ export function getVehicleNumberBreakdown() {
             typesList: (data.types || []).join(', ')
         }))
         .sort((a, b) => b.loads - a.loads);
-}
-
-export function normalizeImportedDay(parsed, fallbackDate) {
-    const rawEntries = Array.isArray(parsed.entries)
-        ? parsed.entries
-        : (Array.isArray(parsed.logs) ? parsed.logs : []);
-
-    const entries = [...rawEntries];
-    if (entries.length === 0 && Array.isArray(parsed.categories)) {
-        parsed.categories.forEach(cat => {
-            const count = Math.max(0, parseInt(cat.loads, 10) || 0);
-            for (let i = 0; i < count; i++) {
-                entries.push({
-                    id: 'load_imp_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
-                    categoryId: cat.id,
-                    categoryName: cat.name,
-                    price: Number(cat.price) || 0,
-                    vehicleNumber: '',
-                    timestamp: new Date().toISOString()
-                });
-            }
-        });
-    }
-
-    return recalculateDayTotals({
-        date: parsed.date || fallbackDate || getTodayIsoDate(),
-        siteName: parsed.siteName || state.globalSettings.siteName || 'Imported Site',
-        currency: '₹',
-        categories: parsed.categories || [],
-        entries,
-        totals: parsed.totals || {},
-        updatedAt: new Date().toISOString()
-    });
 }
 
 state.appState = createDayState(state.activeDate);

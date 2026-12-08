@@ -44,24 +44,14 @@ import {
     confirmDeleteSavedDay,
     openEodModal,
     closeEodModal,
-    copyEodTextSummary,
-    openJsonModal,
-    closeJsonModal,
-    setJsonPreviewScope,
-    refreshJsonPreview,
-    downloadJsonFile,
-    downloadAllDaysJsonFile,
-    downloadCurrentScopeJson,
-    handleJsonImport,
-    copyRawJson
+    copyEodTextSummary
 } from './modals.js';
 
 // Wire UI & modal refresh callbacks without circular imports
 setRenderAllHandler(renderAll);
 setHistoryRenderHandler(renderHistoryList);
 setModalRefreshHandlers({
-    onHistoryRefresh: renderHistoryList,
-    onJsonRefresh: refreshJsonPreview
+    onHistoryRefresh: renderHistoryList
 });
 
 // ==================== EXPOSE HANDLERS TO GLOBAL WINDOW ====================
@@ -99,14 +89,6 @@ Object.assign(window, {
     openEodModal,
     closeEodModal,
     copyEodTextSummary,
-    openJsonModal,
-    closeJsonModal,
-    setJsonPreviewScope,
-    downloadJsonFile,
-    downloadAllDaysJsonFile,
-    downloadCurrentScopeJson,
-    handleJsonImport,
-    copyRawJson,
     closeConfirmModal
 });
 
@@ -132,7 +114,6 @@ window.addEventListener('DOMContentLoaded', () => {
             closeCategoryModal();
             closeHistoryModal();
             closeEodModal();
-            closeJsonModal();
             closeConfirmModal();
         }
     });
