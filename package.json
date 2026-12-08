@@ -1,0 +1,9 @@
+{
+  "name": "earthhaul-soil-load-counter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EarthHaul Soil Load & Vehicle Counter for Netlify hosting",
+  "scripts": {
+    "build": "node build.js"
+  }
+}

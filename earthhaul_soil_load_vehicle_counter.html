@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarthHaul — Soil Load & Vehicle Counter</title>
+    <!-- Load Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./js/tailwind-config.js"></script>
+    <script src="./env-config.js"></script>
+</head>
+<body class="bg-[#F6F5F0] text-[#1C1917] font-sans antialiased min-h-screen flex flex-col selection:bg-amber-200 selection:text-[#1C1917]">
+
+    <!-- ==================== AUTHENTICATION / SIGN IN VIEW ==================== -->
+    <div id="authScreen" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-md bg-white rounded-3xl border border-[#E2E0D8] shadow-xl overflow-hidden">
+            <!-- Top Brand Banner -->
+            <div class="bg-[#1C1917] text-white px-6 py-6 text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500 text-[#1C1917] flex items-center justify-center shadow-md mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 17h4V5H2v12h3"/>
+                        <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/>
+                        <path d="M14 17h1"/>
+                        <circle cx="7.5" cy="17.5" r="2.5"/>
+                        <circle cx="17.5" cy="17.5" r="2.5"/>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight">EarthHaul</h1>
+                <p class="text-xs sm:text-sm text-stone-300 mt-1">Soil Load & Vehicle Counter • Worldwide Cloud Sync</p>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Firebase Config Status Notice (hidden unless explicitly needed) -->
+                <div id="authConfigNotice" class="hidden rounded-2xl p-3.5 text-xs flex items-start justify-between gap-3 border bg-amber-50 border-amber-200 text-amber-950">
+                    <div class="space-y-0.5">
+                        <p id="authConfigTitle" class="font-bold">Firebase Project Ready</p>
+                        <p id="authConfigDesc" class="text-amber-800">Sign in to sync your daily JSON records across every device.</p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="openFirebaseConfigModal()"
+                        class="shrink-0 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold px-2.5 py-1.5 rounded-xl transition cursor-pointer"
+                    >
+                        Configure Firebase Keys
+                    </button>
+                </div>
+
+                <!-- Sign In / Create Account Tabs -->
+                <div class="grid grid-cols-2 bg-[#F6F5F0] p-1 rounded-xl border border-[#E2E0D8]">
+                    <button
+                        id="authTabSignIn"
+                        type="button"
+                        onclick="switchAuthMode('signin')"
+                        class="py-2 rounded-lg text-sm font-bold bg-white text-[#1C1917] shadow-xs transition cursor-pointer"
+                    >
+                        Sign In
+                    </button>
+                    <button
+                        id="authTabSignUp"
+                        type="button"
+                        onclick="switchAuthMode('signup')"
+                        class="py-2 rounded-lg text-sm font-semibold text-stone-500 hover:text-[#1C1917] transition cursor-pointer"
+                    >
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- Inline Auth Error / Info Banner -->
+                <div id="authAlertBox" class="hidden rounded-xl p-3 text-xs font-medium border"></div>
+
+                <!-- Email / Password Form -->
+                <form id="authForm" onsubmit="handleEmailAuthSubmit(event)" class="space-y-3.5">
+                    <div>
+                        <label for="authEmailInput" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Email / Username</label>
+                        <input
+                            id="authEmailInput"
+                            type="text"
+                            inputmode="email"
+                            required
+                            autocomplete="username"
+                            placeholder="operator@example.com"
+                            class="w-full rounded-xl border border-[#E2E0D8] bg-[#F6F5F0]/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition"
+                        />
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="authPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-stone-600">Password</label>
+                            <button
+                                id="forgotPasswordBtn"
+                                type="button"
+                                onclick="handlePasswordReset()"
+                                class="text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline cursor-pointer"
+                            >
+                                Forgot Password?
+                            </button>
+                        </div>
+                        <input
+                            id="authPasswordInput"
+                            type="password"
+                            required
+                            minlength="6"
+                            autocomplete="current-password"
+                            placeholder="Minimum 6 characters"
+                            class="w-full rounded-xl border border-[#E2E0D8] bg-[#F6F5F0]/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition"
+                        />
+                    </div>
+
+                    <button
+                        id="authSubmitBtn"
+                        type="submit"
+                        class="w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition cursor-pointer"
+                    >
+                        Sign In
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="relative flex items-center justify-center">
+                    <div class="border-t border-[#E2E0D8] w-full"></div>
+                    <span class="bg-white px-3 text-xs font-semibold text-stone-400 uppercase">or</span>
+                    <div class="border-t border-[#E2E0D8] w-full"></div>
+                </div>
+
+                <!-- Continue with Google -->
+                <button
+                    type="button"
+                    onclick="handleGoogleSignIn()"
+                    class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-stone-50 active:scale-[0.99] border border-[#E2E0D8] text-[#1C1917] font-semibold text-sm flex items-center justify-center gap-2.5 shadow-2xs transition cursor-pointer"
+                >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                    </svg>
+                    <span>Continue with Google</span>
+                </button>
+
+                <!-- Offline Fallback Link -->
+                <div class="pt-1 text-center">
+                    <button
+                        type="button"
+                        onclick="enterLocalOfflineMode()"
+                        class="text-xs font-semibold text-stone-500 hover:text-[#1C1917] underline underline-offset-2 transition cursor-pointer"
+                    >
+                        Continue in Local Offline Mode
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP SHELL ==================== -->
+    <div id="appShell" class="hidden flex-1 flex flex-col">
+
+        <!-- ==================== HEADER BAR ==================== -->
+        <header class="bg-[#1C1917] text-white sticky top-0 z-30 shadow-md print:hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                    <!-- Brand, Cloud Sync Status & Site Info -->
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="bg-amber-500 text-[#1C1917] p-2.5 rounded-xl shadow-sm shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10 17h4V5H2v12h3"/>
+                                    <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/>
+                                    <path d="M14 17h1"/>
+                                    <circle cx="7.5" cy="17.5" r="2.5"/>
+                                    <circle cx="17.5" cy="17.5" r="2.5"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">EarthHaul</h1>
+                                    <!-- Live Cloud Sync Indicator -->
+                                    <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-stone-800 text-stone-200 border border-stone-700 px-2.5 py-0.5 rounded-full">
+                                        <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                        <span id="syncStatusText">Connecting...</span>
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <input
+                                        id="siteNameInput"
+                                        type="text"
+                                        aria-label="Site or project name"
+                                        placeholder="Enter Site Name..."
+                                        class="bg-transparent text-xs sm:text-sm text-stone-300 placeholder-stone-500 border-b border-transparent hover:border-stone-600 focus:border-amber-400 focus:outline-none py-0.5 w-44 sm:w-56 transition-colors"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Header Action Controls -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button
+                            onclick="openHistoryModal()"
+                            class="inline-flex items-center justify-center gap-1.5 bg-stone-800 hover:bg-stone-700 active:scale-[0.98] text-stone-100 border border-stone-700 font-medium text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span>All Days (<span id="savedDaysCountBadge">0</span>)</span>
+                        </button>
+
+                        <button
+                            onclick="openEodModal()"
+                            class="inline-flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-[#1C1917] font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition shadow-sm cursor-pointer"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                            <span>End of Day Report</span>
+                        </button>
+
+                        <button
+                            onclick="openJsonModal()"
+                            class="inline-flex items-center justify-center gap-1.5 bg-stone-800 hover:bg-stone-700 active:scale-[0.98] text-stone-100 border border-stone-700 font-medium text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"/><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/></svg>
+                            <span>JSON Data</span>
+                        </button>
+
+                        <button
+                            onclick="confirmClearDay()"
+                            title="Clear this day's counters"
+                            class="inline-flex items-center justify-center gap-1.5 bg-rose-950/60 hover:bg-rose-900/80 active:scale-[0.98] text-rose-200 border border-rose-800/70 font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl transition cursor-pointer"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            <span class="hidden sm:inline">Clear Day</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Date Switcher & User Account Bar -->
+            <div class="bg-stone-800/95 border-t border-stone-700/80">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                    <!-- Date Navigation -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-stone-400">Active Day:</span>
+                        <div class="inline-flex items-center bg-[#1C1917] border border-stone-700 rounded-xl p-0.5">
+                            <button
+                                onclick="shiftActiveDate(-1)"
+                                title="Previous Day"
+                                class="px-2.5 py-1.5 text-xs font-semibold text-stone-300 hover:text-white hover:bg-stone-800 rounded-lg transition cursor-pointer flex items-center gap-1"
+                            >
+                                <span>◀</span>
+                                <span class="hidden sm:inline">Prev</span>
+                            </button>
+                            <input
+                                id="activeDatePicker"
+                                type="date"
+                                onchange="selectDate(this.value)"
+                                aria-label="Select date"
+                                class="bg-transparent text-white font-mono text-xs sm:text-sm font-bold px-2 py-1 focus:outline-none cursor-pointer [color-scheme:dark]"
+                            />
+                            <button
+                                onclick="shiftActiveDate(1)"
+                                title="Next Day"
+                                class="px-2.5 py-1.5 text-xs font-semibold text-stone-300 hover:text-white hover:bg-stone-800 rounded-lg transition cursor-pointer flex items-center gap-1"
+                            >
+                                <span class="hidden sm:inline">Next</span>
+                                <span>▶</span>
+                            </button>
+                        </div>
+                        <button
+                            id="jumpTodayBtn"
+                            onclick="jumpToToday()"
+                            class="text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                        >
+                            Today
+                        </button>
+                        <span id="dateFriendlyLabel" class="text-xs text-stone-300 font-medium hidden md:inline"></span>
+                    </div>
+
+                    <!-- Signed-In User & Sign Out / Switch to Cloud -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="userAccountBadge" class="text-xs font-medium text-stone-300 bg-[#1C1917] border border-stone-700 px-3 py-1.5 rounded-xl truncate max-w-[200px] sm:max-w-xs">
+                            Local Offline Mode
+                        </span>
+                        <button
+                            id="headerSignOutBtn"
+                            onclick="handleSignOutOrLogin()"
+                            class="text-xs font-bold bg-stone-700 hover:bg-stone-600 text-white px-3 py-1.5 rounded-xl transition cursor-pointer"
+                        >
+                            Sign In / Cloud
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== MAIN DASHBOARD ==================== -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 print:hidden">
+
+            <!-- Live KPI Summary Row -->
+            <section aria-label="Daily Totals Summary" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Total Loads Card -->
+                <div class="bg-white rounded-2xl p-5 border border-[#E2E0D8] shadow-2xs flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Total Loads (<span id="kpiDateLabel">Today</span>)</p>
+                        <p id="kpiTotalLoads" class="text-3xl sm:text-4xl font-extrabold font-mono text-[#1C1917] mt-1 tabular-nums">0</p>
+                        <p id="kpiUniqueVehicles" class="text-xs text-stone-500 mt-1">0 unique vehicle numbers logged</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    </div>
+                </div>
+
+                <!-- Total Amount Card -->
+                <div class="bg-white rounded-2xl p-5 border border-[#E2E0D8] shadow-2xs flex items-center justify-between">
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Day Amount</p>
+                        <p id="kpiTotalAmount" class="text-3xl sm:text-4xl font-extrabold font-mono text-[#15803D] mt-1 tabular-nums truncate">₹0</p>
+                        <p id="kpiAvgLoad" class="text-xs text-stone-500 mt-1">Avg ₹0 / load</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-[#15803D] flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
+                </div>
+
+                <!-- Multi-Day Cumulative Card -->
+                <div class="bg-white rounded-2xl p-5 border border-[#E2E0D8] shadow-2xs flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">All Saved Days</p>
+                        <p id="kpiAllDaysAmount" class="text-2xl sm:text-3xl font-extrabold font-mono text-[#1C1917] mt-1 tabular-nums truncate">₹0</p>
+                        <p id="kpiAllDaysSub" class="text-xs text-stone-500 mt-1">0 loads across 0 days</p>
+                    </div>
+                    <button
+                        onclick="openHistoryModal()"
+                        class="inline-flex items-center gap-1.5 bg-[#1C1917] hover:bg-stone-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-3.5 py-3 rounded-xl shadow-2xs transition cursor-pointer shrink-0"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>History</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Main Workspace Grid: Vehicle Counters (Left) + Activity & Vehicle Reg Log (Right) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- LEFT COLUMN: Vehicle Category Cards -->
+                <section class="lg:col-span-8 space-y-4">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div>
+                            <h2 class="text-lg font-bold text-[#1C1917]">Vehicle Load Counters</h2>
+                            <p class="text-xs sm:text-sm text-stone-600">Tap <span class="font-semibold text-[#1C1917]">+ Add Load</span> as each vehicle leaves with soil. Every entry updates your daily JSON in real time.</p>
+                        </div>
+                        <button
+                            onclick="openCategoryModal()"
+                            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-800 bg-amber-100/80 hover:bg-amber-200/80 border border-amber-300 px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span>New Vehicle Category</span>
+                        </button>
+                    </div>
+
+                    <!-- Datalist for auto-completing previously entered vehicle numbers -->
+                    <datalist id="recentVehicleNumbers"></datalist>
+
+                    <!-- Dynamic Category Grid -->
+                    <div id="categoryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+
+                    <!-- Empty State (shown if all categories are deleted) -->
+                    <div id="emptyCategoriesState" class="hidden bg-white rounded-2xl border-2 border-dashed border-[#E2E0D8] p-10 text-center">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-[#F6F5F0] text-stone-400 flex items-center justify-center mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                        </div>
+                        <h3 class="text-base font-bold text-[#1C1917]">No Vehicle Categories Yet</h3>
+                        <p class="text-sm text-stone-500 mt-1 max-w-sm mx-auto">Add your first tipper, taurus, or tractor category with its per-load soil rate to start tracking.</p>
+                        <div class="mt-4 flex items-center justify-center gap-2 flex-wrap">
+                            <button onclick="openCategoryModal()" class="bg-[#1C1917] hover:bg-stone-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                                + Add Vehicle Category
+                            </button>
+                            <button onclick="restoreDefaultCategories()" class="bg-[#F6F5F0] hover:bg-stone-200 text-[#1C1917] text-sm font-medium px-4 py-2.5 rounded-xl transition cursor-pointer">
+                                Restore Defaults
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RIGHT COLUMN: Live Trip Log & Vehicle Number Breakdown -->
+                <aside class="lg:col-span-4 bg-white rounded-2xl border border-[#E2E0D8] shadow-2xs overflow-hidden flex flex-col">
+                    <!-- Sidebar Tabs -->
+                    <div class="grid grid-cols-2 border-b border-[#E2E0D8] bg-[#F6F5F0] p-1.5 gap-1.5">
+                        <button
+                            id="tabLogsBtn"
+                            onclick="switchSideTab('logs')"
+                            class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white text-[#1C1917] shadow-2xs"
+                        >
+                            Today's Load Log (<span id="tabLogCount">0</span>)
+                        </button>
+                        <button
+                            id="tabVehiclesBtn"
+                            onclick="switchSideTab('vehicles')"
+                            class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-stone-500 hover:text-[#1C1917]"
+                        >
+                            By Vehicle No.
+                        </button>
+                    </div>
+
+                    <!-- Tab 1: Chronological Trip Log -->
+                    <div id="sideTabLogs" class="p-4 flex flex-col gap-3">
+                        <div class="relative">
+                            <input
+                                id="logSearchInput"
+                                type="text"
+                                placeholder="Filter by vehicle no. or type..."
+                                oninput="renderTripLogs()"
+                                class="w-full text-xs sm:text-sm bg-[#F6F5F0]/70 border border-[#E2E0D8] rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition"
+                            />
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </div>
+
+                        <div id="tripLogContainer" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Vehicle Number Summary -->
+                    <div id="sideTabVehicles" class="hidden p-4 space-y-2.5 max-h-[570px] overflow-y-auto">
+                        <div id="vehicleSummaryContainer" class="space-y-2.5">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- ==================== FOOTER ==================== -->
+        <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-stone-500 print:hidden space-y-1.5">
+            <p>EarthHaul • Daily JSON records sync automatically across devices when signed in with Firebase.</p>
+            <p id="footerCloudConfigWrap" class="hidden">
+                <button type="button" onclick="openFirebaseConfigModal()" class="text-amber-700 hover:text-amber-800 font-semibold underline underline-offset-2 cursor-pointer">
+                    Optional: Connect Firebase Cloud Sync
+                </button>
+            </p>
+        </footer>
+    </div>
+
+    <!-- ==================== MODAL 0: CONFIGURE FIREBASE KEYS ==================== -->
+    <div id="firebaseConfigModal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/65 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+        <div class="bg-white rounded-2xl shadow-2xl border border-[#E2E0D8] w-full max-w-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-[#E2E0D8] flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-[#1C1917]">Configure Firebase Project Keys</h3>
+                    <p class="text-xs text-stone-500">Paste your Firebase Web App config JSON or fill in the fields below.</p>
+                </div>
+                <button onclick="closeFirebaseConfigModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-[#1C1917] hover:bg-stone-100 transition cursor-pointer" aria-label="Close modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveFirebaseConfig(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <div>
+                    <label for="fbPasteRawInput" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Quick Paste (Full firebaseConfig Snippet or JSON)</label>
+                    <textarea
+                        id="fbPasteRawInput"
+                        rows="3"
+                        oninput="parsePastedFirebaseSnippet(this.value)"
+                        placeholder='Paste const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... } here to auto-fill below'
+                        class="w-full rounded-xl border border-[#E2E0D8] bg-[#F6F5F0]/60 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white"
+                    ></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">apiKey *</label>
+                        <input id="fbApiKey" type="text" required placeholder="AIzaSy..." class="w-full rounded-xl border border-[#E2E0D8] px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">authDomain *</label>
+                        <input id="fbAuthDomain" type="text" required placeholder="your-app.firebaseapp.com" class="w-full rounded-xl border border-[#E2E0D8] px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">projectId *</label>
+                        <input id="fbProjectId" type="text" required placeholder="your-app-id" class="w-full rounded-xl border border-[#E2E0D8] px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">storageBucket</label>
+                        <input id="fbStorageBucket" type="text" placeholder="your-app.firebasestorage.app" class="w-full rounded-xl border border-[#E2E0D8] px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">messagingSenderId</label>
+                        <input id="fbMessagingSenderId" type="text" placeholder="1234567890" class="w-full rounded-xl border border-[#E2E0D8] px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">appId *</label>
+                        <input id="fbAppId" type="text" required placeholder="1:123456:web:abcdef" class="w-full rounded-xl border border-[#E2E0D8] px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-between gap-2 flex-wrap">
+                    <button type="button" onclick="clearSavedFirebaseConfig()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+                        Reset Saved Keys
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeFirebaseConfigModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition cursor-pointer">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition cursor-pointer">Save & Connect</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 1: ADD / EDIT VEHICLE CATEGORY ==================== -->
+    <div id="categoryModal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/60 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+        <div class="bg-white rounded-2xl shadow-2xl border border-[#E2E0D8] w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-[#E2E0D8] flex items-center justify-between">
+                <h3 id="categoryModalTitle" class="text-lg font-bold text-[#1C1917]">Add Vehicle Category</h3>
+                <button onclick="closeCategoryModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-[#1C1917] hover:bg-stone-100 transition cursor-pointer" aria-label="Close modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <form id="categoryForm" onsubmit="handleCategorySubmit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="editCategoryId" value="">
+
+                <div>
+                    <label for="catNameInput" class="block text-sm font-semibold text-stone-700 mb-1.5">Vehicle Type Name</label>
+                    <input
+                        id="catNameInput"
+                        type="text"
+                        required
+                        maxlength="40"
+                        placeholder="e.g., 10-Wheel Taurus, Mini Tipper"
+                        class="w-full rounded-xl border border-[#E2E0D8] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                    />
+                </div>
+
+                <div>
+                    <label for="catPriceInput" class="block text-sm font-semibold text-stone-700 mb-1.5">Price per Load (₹)</label>
+                    <input
+                        id="catPriceInput"
+                        type="number"
+                        required
+                        min="0"
+                        step="any"
+                        placeholder="e.g., 2500"
+                        class="w-full rounded-xl border border-[#E2E0D8] px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                    />
+                </div>
+
+                <div>
+                    <label for="catCapacityInput" class="block text-sm font-semibold text-stone-700 mb-1.5">Capacity / Note <span class="font-normal text-stone-400">(Optional)</span></label>
+                    <input
+                        id="catCapacityInput"
+                        type="text"
+                        maxlength="40"
+                        placeholder="e.g., 150 Sq.ft / 3 Units"
+                        class="w-full rounded-xl border border-[#E2E0D8] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                    />
+                </div>
+
+                <!-- Color Tag Selector -->
+                <div>
+                    <span class="block text-sm font-semibold text-stone-700 mb-2">Accent Color</span>
+                    <div id="colorPickerGroup" class="flex items-center gap-2.5 flex-wrap">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Option shown only when editing an existing category with loads -->
+                <div id="updateExistingPriceWrap" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3">
+                    <label class="flex items-start gap-2.5 cursor-pointer">
+                        <input id="updateExistingPriceCheck" type="checkbox" checked class="mt-0.5 rounded text-amber-600 focus:ring-amber-500">
+                        <span class="text-xs text-amber-950">Also update the rate for already logged loads on this day for this vehicle type.</span>
+                    </label>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeCategoryModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#1C1917] hover:bg-stone-800 text-white shadow-2xs transition cursor-pointer">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: MULTI-DAY HISTORY ARCHIVE ==================== -->
+    <div id="historyModal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/60 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+        <div class="bg-white rounded-2xl shadow-2xl border border-[#E2E0D8] w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 bg-[#1C1917] text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold">Saved Days & Multi-Day History</h3>
+                    <p class="text-xs sm:text-sm text-stone-300 mt-0.5">All daily JSON records sorted newest first. Click any date to open or edit it.</p>
+                </div>
+                <button onclick="closeHistoryModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800 transition cursor-pointer" aria-label="Close history modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 overflow-y-auto">
+                <!-- Grand Multi-Day Totals Banner -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-2xl p-3.5">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Saved Days</p>
+                        <p id="histTotalDays" class="text-2xl font-extrabold font-mono text-[#1C1917] mt-0.5 tabular-nums">0</p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Total Loads</p>
+                        <p id="histTotalLoads" class="text-2xl font-extrabold font-mono text-amber-900 mt-0.5 tabular-nums">0</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">Total Revenue</p>
+                        <p id="histTotalAmount" class="text-xl sm:text-2xl font-extrabold font-mono text-[#15803D] mt-0.5 tabular-nums truncate">₹0</p>
+                    </div>
+                </div>
+
+                <!-- Saved Days List -->
+                <div id="historyListContainer" class="space-y-3">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-[#F6F5F0] border-t border-[#E2E0D8] flex items-center justify-between gap-2 flex-wrap">
+                <button onclick="downloadAllDaysJsonFile()" class="inline-flex items-center gap-1.5 bg-[#15803D] hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-2xs transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Download All-Days Master .JSON</span>
+                </button>
+                <button onclick="closeHistoryModal()" class="text-sm font-semibold text-stone-600 hover:text-[#1C1917] px-3 py-2 rounded-xl cursor-pointer">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: END OF DAY (EOD) REPORT ==================== -->
+    <div id="eodModal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto print:static print:bg-white print:p-0 print:block">
+        <div class="bg-white rounded-2xl shadow-2xl border border-[#E2E0D8] w-full max-w-3xl my-auto max-h-[90vh] flex flex-col overflow-hidden print:shadow-none print:border-none print:max-h-none print:max-w-none print:rounded-none">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-[#1C1917] text-white flex items-center justify-between print:bg-white print:text-[#1C1917] print:border-b-2 print:border-[#1C1917]">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold">End of Day Summary Report</h3>
+                    <p id="eodSubtitle" class="text-xs sm:text-sm text-stone-300 print:text-stone-600 mt-0.5"></p>
+                </div>
+                <button onclick="closeEodModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800 transition cursor-pointer print:hidden" aria-label="Close report">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div id="eodReportContent" class="p-6 space-y-6 overflow-y-auto print:overflow-visible">
+                <!-- Grand Totals Banner -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-[#F6F5F0] border border-[#E2E0D8] rounded-2xl p-4">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Grand Total Loads</p>
+                        <p id="eodGrandLoads" class="text-3xl font-extrabold font-mono text-[#1C1917] mt-1 tabular-nums">0</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Final Total Amount</p>
+                        <p id="eodGrandAmount" class="text-3xl font-extrabold font-mono text-[#15803D] mt-1 tabular-nums">₹0</p>
+                    </div>
+                </div>
+
+                <!-- Breakdown by Vehicle Category -->
+                <div>
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-stone-700 mb-2.5">Breakdown by Vehicle Category</h4>
+                    <div class="overflow-x-auto border border-[#E2E0D8] rounded-xl">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-[#F6F5F0] text-stone-600 text-xs uppercase tracking-wider">
+                                    <th class="py-2.5 px-4 font-semibold">Vehicle Type</th>
+                                    <th class="py-2.5 px-4 font-semibold text-right">Rate / Load</th>
+                                    <th class="py-2.5 px-4 font-semibold text-right">Loads</th>
+                                    <th class="py-2.5 px-4 font-semibold text-right">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eodCategoryTableBody" class="divide-y divide-[#E2E0D8]">
+                                <!-- Populated via JS -->
+                            </tbody>
+                            <tfoot class="bg-[#1C1917] text-white font-bold print:bg-stone-100 print:text-[#1C1917]">
+                                <tr>
+                                    <td class="py-3 px-4" colspan="2">GRAND TOTAL</td>
+                                    <td id="eodTableTotalLoads" class="py-3 px-4 text-right font-mono tabular-nums">0</td>
+                                    <td id="eodTableTotalAmount" class="py-3 px-4 text-right font-mono tabular-nums">₹0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Breakdown by Vehicle Registration Number (if any logged) -->
+                <div id="eodVehicleRegSection" class="hidden">
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-stone-700 mb-2.5">Breakdown by Vehicle Number</h4>
+                    <div class="overflow-x-auto border border-[#E2E0D8] rounded-xl">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-[#F6F5F0] text-stone-600 text-xs uppercase tracking-wider">
+                                    <th class="py-2.5 px-4 font-semibold">Vehicle No.</th>
+                                    <th class="py-2.5 px-4 font-semibold">Types Carried</th>
+                                    <th class="py-2.5 px-4 font-semibold text-right">Trips</th>
+                                    <th class="py-2.5 px-4 font-semibold text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eodVehicleRegTableBody" class="divide-y divide-[#E2E0D8]">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer Actions -->
+            <div class="px-6 py-4 bg-[#F6F5F0] border-t border-[#E2E0D8] flex items-center justify-between gap-2 flex-wrap print:hidden">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="copyEodTextSummary()" class="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 border border-[#E2E0D8] text-[#1C1917] text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>Copy WhatsApp Summary</span>
+                    </button>
+                    <button onclick="downloadJsonFile()" class="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 border border-[#E2E0D8] text-[#1C1917] text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#15803D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Download Day JSON</span>
+                    </button>
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-[#1C1917] hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        <span>Print / PDF</span>
+                    </button>
+                </div>
+                <button onclick="closeEodModal()" class="text-sm font-semibold text-stone-500 hover:text-[#1C1917] px-3 py-2 rounded-xl cursor-pointer">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: JSON DATA MANAGER ==================== -->
+    <div id="jsonModal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/60 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+        <div class="bg-white rounded-2xl shadow-2xl border border-[#E2E0D8] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-[#E2E0D8] flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-[#1C1917]">Daily JSON Counter Inspector & Sync</h3>
+                    <p class="text-xs text-stone-500">Inspect, copy, download, or import your Selected Day JSON or All Saved Days JSON.</p>
+                </div>
+                <button onclick="closeJsonModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-[#1C1917] hover:bg-stone-100 transition cursor-pointer" aria-label="Close JSON modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 overflow-y-auto">
+                <!-- Toggle between Selected Day JSON and All-Days Master JSON -->
+                <div class="grid grid-cols-2 bg-[#F6F5F0] p-1 rounded-xl border border-[#E2E0D8] gap-1">
+                    <button id="jsonScopeDayBtn" onclick="setJsonPreviewScope('day')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#1C1917] shadow-2xs transition cursor-pointer">
+                        Selected Day JSON
+                    </button>
+                    <button id="jsonScopeAllBtn" onclick="setJsonPreviewScope('all')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-stone-500 hover:text-[#1C1917] transition cursor-pointer">
+                        All Saved Days JSON
+                    </button>
+                </div>
+
+                <!-- Import & Export Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="downloadCurrentScopeJson()" class="flex items-center justify-center gap-2 bg-[#15803D] hover:bg-emerald-700 text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-2xs transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Download .json</span>
+                    </button>
+
+                    <label class="flex items-center justify-center gap-2 bg-[#1C1917] hover:bg-stone-800 text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-2xs transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span>Import .json</span>
+                        <input id="jsonFileInput" type="file" accept=".json,application/json" onchange="handleJsonImport(event)" class="hidden" />
+                    </label>
+
+                    <button onclick="copyRawJson()" class="flex items-center justify-center gap-2 bg-[#F6F5F0] hover:bg-stone-200 border border-[#E2E0D8] text-[#1C1917] text-sm font-semibold py-2.5 px-4 rounded-xl transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>Copy JSON</span>
+                    </button>
+                </div>
+
+                <!-- Live JSON Preview -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span id="jsonPreviewLabel" class="text-xs font-semibold uppercase tracking-wider text-stone-500">Live Daily Counter JSON</span>
+                        <span id="jsonSizeBadge" class="text-xs font-mono text-stone-400"></span>
+                    </div>
+                    <pre id="jsonPreviewBox" class="bg-[#1C1917] text-emerald-400 text-xs font-mono p-4 rounded-xl overflow-x-auto max-h-80 leading-relaxed"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 5: CUSTOM CONFIRMATION DIALOG ==================== -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/60 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+        <div class="bg-white rounded-2xl shadow-2xl border border-[#E2E0D8] w-full max-w-sm p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div>
+                    <h3 id="confirmTitle" class="text-base font-bold text-[#1C1917]">Are you sure?</h3>
+                    <p id="confirmMessage" class="text-sm text-stone-600 mt-1"></p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition cursor-pointer">Cancel</button>
+                <button id="confirmActionBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-2xs transition cursor-pointer">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none print:hidden"></div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT (MODULAR ES MODULES) ==================== -->
+    <script type="module" src="./js/app.js"></script>
+</body>
+</html>

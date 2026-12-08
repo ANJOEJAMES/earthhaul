@@ -1,0 +1,5 @@
+.env
+dist/
+env-config.js
+netlify/functions/env-fallback.json
+node_modules/
