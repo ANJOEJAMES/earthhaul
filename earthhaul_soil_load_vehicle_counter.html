@@ -12,11 +12,25 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="./js/tailwind-config.js"></script>
     <script src="./env-config.js"></script>
+    <style>
+        @media print {
+            @page {
+                margin: 12mm;
+            }
+            html, body {
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+        }
+    </style>
 </head>
-<body class="bg-[#F6F5F0] text-[#1C1917] font-sans antialiased min-h-screen flex flex-col selection:bg-amber-200 selection:text-[#1C1917]">
+<body class="bg-[#F6F5F0] text-[#1C1917] font-sans antialiased min-h-screen flex flex-col print:min-h-0 print:block print:bg-white selection:bg-amber-200 selection:text-[#1C1917]">
 
     <!-- ==================== AUTHENTICATION / SIGN IN VIEW ==================== -->
-    <div id="authScreen" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div id="authScreen" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6 print:hidden">
         <div class="w-full max-w-md bg-white rounded-3xl border border-[#E2E0D8] shadow-xl overflow-hidden">
             <!-- Top Brand Banner -->
             <div class="bg-[#1C1917] text-white px-6 py-6 text-center">
@@ -156,7 +170,7 @@
     </div>
 
     <!-- ==================== MAIN APP SHELL ==================== -->
-    <div id="appShell" class="hidden flex-1 flex flex-col">
+    <div id="appShell" class="hidden flex-1 flex flex-col print:hidden">
 
         <!-- ==================== HEADER BAR ==================== -->
         <header class="bg-[#1C1917] text-white sm:sticky sm:top-0 z-30 shadow-md print:hidden">
@@ -630,8 +644,8 @@
     </div>
 
     <!-- ==================== MODAL 3: END OF DAY (EOD) REPORT ==================== -->
-    <div id="eodModal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto print:static print:bg-white print:p-0 print:block">
-        <div class="bg-white rounded-2xl shadow-2xl border border-[#E2E0D8] w-full max-w-3xl my-auto max-h-[90vh] flex flex-col overflow-hidden print:shadow-none print:border-none print:max-h-none print:max-w-none print:rounded-none">
+    <div id="eodModal" class="hidden fixed inset-0 z-50 bg-[#1C1917]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto print:static print:inset-auto print:bg-white print:p-0 print:block print:overflow-visible">
+        <div class="bg-white rounded-2xl shadow-2xl border border-[#E2E0D8] w-full max-w-3xl my-auto max-h-[90vh] flex flex-col overflow-hidden print:my-0 print:w-full print:shadow-none print:border-none print:max-h-none print:max-w-none print:rounded-none">
             <!-- Modal Header -->
             <div class="px-6 py-4 bg-[#1C1917] text-white flex items-center justify-between print:bg-white print:text-[#1C1917] print:border-b-2 print:border-[#1C1917]">
                 <div>
